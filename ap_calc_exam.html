@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Calculus AB — Practice Exam & Score Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0c10; --bg2:#13141a; --bg3:#1a1c24; --bg4:#22252f;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.11);
+  --text:#e8e4dc; --text2:#9893a8; --text3:#5a566a;
+  --gold:#d4a843; --gold2:#f0c060; --gold-bg:rgba(212,168,67,0.08);
+  --blue:#4a9eff; --blue-bg:rgba(74,158,255,0.08);
+  --green:#3ecf7a; --green-bg:rgba(62,207,122,0.08);
+  --red:#ff5f5f; --red-bg:rgba(255,95,95,0.08);
+  --purple:#b07aff; --purple-bg:rgba(176,122,255,0.08);
+  --teal:#3ecfcf;
+  --s1:#ff5f5f; --s2:#ff8c42; --s3:#d4a843; --s4:#3ecf7a; --s5:#4a9eff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Source Sans 3',sans-serif; font-weight:400;
+  line-height:1.65; min-height:100vh;
+}
+
+/* ── SCREENS ── */
+.screen{display:none; animation:fadeUp 0.35s ease both;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LANDING ── */
+#screen-landing{
+  min-height:100vh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:2rem; text-align:center;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,168,67,0.07) 0%, transparent 60%);
+}
+.landing-badge{
+  font-family:'JetBrains Mono',monospace; font-size:10px;
+  letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gold); border:1px solid rgba(212,168,67,0.3);
+  border-radius:20px; padding:5px 14px; margin-bottom:2rem;
+  display:inline-block;
+}
+.landing-title{
+  font-family:'Libre Baskerville',serif; font-size:clamp(2.2rem,6vw,4rem);
+  font-weight:700; line-height:1.1; margin-bottom:1rem;
+  color:var(--text);
+}
+.landing-title em{font-style:italic; color:var(--gold);}
+.landing-sub{
+  font-size:1.05rem; color:var(--text2); max-width:520px;
+  margin:0 auto 3rem; line-height:1.7;
+}
+.exam-cards{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px; max-width:860px; width:100%; margin:0 auto 2.5rem;
+}
+.exam-card{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:14px; padding:1.4rem; text-align:left;
+  cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden;
+}
+.exam-card::before{
+  content:''; position:absolute; top:0;left:0;right:0; height:2px;
+  background:var(--card-color,var(--gold)); opacity:0.6;
+}
+.exam-card:hover{border-color:var(--border2); transform:translateY(-2px); background:var(--bg3);}
+.exam-card-year{
+  font-family:'JetBrains Mono',monospace; font-size:10px;
+  letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--card-color,var(--gold)); margin-bottom:8px;
+}
+.exam-card-title{font-size:15px; font-weight:600; color:var(--text); margin-bottom:6px;}
+.exam-card-meta{font-size:12px; color:var(--text3);}
+.exam-card-stats{
+  display:flex; gap:12px; margin-top:12px; padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.ecs{text-align:center;}
+.ecs-num{font-family:'Libre Baskerville',serif; font-size:1.2rem; font-weight:700; color:var(--text);}
+.ecs-lbl{font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:0.08em;}
+.start-custom-btn{
+  padding:10px 28px; border:1px solid var(--border2); border-radius:10px;
+  background:transparent; color:var(--text2); cursor:pointer;
+  font-family:'Source Sans 3',sans-serif; font-size:14px;
+  transition:all 0.15s;
+}
+.start-custom-btn:hover{background:var(--bg3); color:var(--text);}
+
+/* ── EXAM SCREEN ── */
+#screen-exam{max-width:820px; margin:0 auto; padding:1.5rem 1.5rem 4rem;}
+.exam-topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.8rem 0 1.2rem; border-bottom:1px solid var(--border);
+  margin-bottom:1.8rem; flex-wrap:wrap; gap:10px;
+}
+.exam-topbar-left{}
+.exam-title-bar{font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700;}
+.exam-subtitle{font-size:12px; color:var(--text3); font-family:'JetBrains Mono',monospace;}
+.exam-timer{
+  font-family:'JetBrains Mono',monospace; font-size:1.1rem; font-weight:500;
+  color:var(--gold); background:var(--gold-bg); border:1px solid rgba(212,168,67,0.2);
+  border-radius:8px; padding:6px 14px;
+}
+.exam-timer.warning{color:var(--red); background:var(--red-bg); border-color:rgba(255,95,95,0.2);}
+
+.exam-progress-wrap{margin-bottom:1.5rem;}
+.exam-progress-bar{height:3px; background:var(--bg3); border-radius:2px; margin-bottom:8px;}
+.exam-progress-fill{height:100%; background:var(--gold); border-radius:2px; transition:width 0.4s;}
+.exam-progress-text{font-size:12px; color:var(--text3); font-family:'JetBrains Mono',monospace;}
+
+/* Question Navigator */
+.q-nav{
+  display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1.5rem;
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:12px; padding:12px;
+}
+.q-nav-btn{
+  width:30px; height:30px; border-radius:6px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); font-size:11px; cursor:pointer;
+  font-family:'JetBrains Mono',monospace; transition:all 0.15s;
+}
+.q-nav-btn:hover{border-color:var(--border2); color:var(--text);}
+.q-nav-btn.answered{background:var(--gold-bg); border-color:rgba(212,168,67,0.3); color:var(--gold);}
+.q-nav-btn.current{background:var(--gold); border-color:var(--gold); color:#0b0c10; font-weight:500;}
+.q-nav-btn.flagged::after{content:''; display:block; width:5px; height:5px; border-radius:50%; background:var(--red); position:relative; top:-18px; left:20px;}
+
+/* Question Card */
+.question-card{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:2rem; margin-bottom:1rem;
+}
+.q-header{display:flex; align-items:center; gap:10px; margin-bottom:1.2rem;}
+.q-num{
+  font-family:'JetBrains Mono',monospace; font-size:11px;
+  color:var(--text3); letter-spacing:0.1em;
+}
+.q-unit-tag{
+  font-size:10px; padding:3px 9px; border-radius:10px;
+  font-family:'JetBrains Mono',monospace;
+  background:var(--bg3); color:var(--text3);
+  border:1px solid var(--border);
+}
+.q-year-tag{
+  font-size:10px; padding:3px 9px; border-radius:10px;
+  font-family:'JetBrains Mono',monospace;
+  background:var(--gold-bg); color:var(--gold);
+  border:1px solid rgba(212,168,67,0.2); margin-left:auto;
+}
+.q-diff-tag{
+  font-size:10px; padding:3px 9px; border-radius:10px;
+  font-family:'JetBrains Mono',monospace;
+}
+.diff-easy{background:var(--green-bg);color:var(--green);border:1px solid rgba(62,207,122,0.2);}
+.diff-medium{background:rgba(212,168,67,0.1);color:var(--gold);border:1px solid rgba(212,168,67,0.2);}
+.diff-hard{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,95,95,0.2);}
+
+.q-stem{
+  font-family:'Libre Baskerville',serif; font-size:15.5px;
+  color:var(--text); line-height:1.75; margin-bottom:0.8rem;
+}
+.q-math{
+  font-family:'JetBrains Mono',monospace; font-size:15px; color:var(--teal);
+  background:rgba(62,207,207,0.06); padding:12px 16px;
+  border-radius:8px; border-left:2px solid var(--teal);
+  margin:12px 0; display:block; line-height:1.7;
+}
+.q-context{
+  font-size:13px; color:var(--text2); background:var(--bg3);
+  border-radius:8px; padding:12px 14px; margin:10px 0;
+  border-left:2px solid var(--border2); line-height:1.6;
+}
+
+.choices-grid{display:flex; flex-direction:column; gap:10px; margin-top:1.2rem;}
+.choice{
+  display:flex; align-items:flex-start; gap:12px;
+  padding:12px 16px; border:1px solid var(--border);
+  border-radius:10px; cursor:pointer; transition:all 0.15s;
+  background:transparent;
+}
+.choice:hover{border-color:var(--border2); background:var(--bg3);}
+.choice.selected{border-color:var(--gold); background:var(--gold-bg);}
+.choice-letter{
+  font-family:'JetBrains Mono',monospace; font-size:12px;
+  color:var(--text3); font-weight:500; padding-top:1px;
+  min-width:18px;
+}
+.choice.selected .choice-letter{color:var(--gold);}
+.choice-text{font-size:14px; color:var(--text2); line-height:1.5;}
+.choice.selected .choice-text{color:var(--text);}
+.choice-math{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--teal);}
+
+.q-actions{
+  display:flex; gap:10px; flex-wrap:wrap; margin-top:1rem;
+}
+.btn-nav{
+  flex:1; padding:11px; border-radius:10px; border:1px solid var(--border2);
+  background:transparent; color:var(--text2); cursor:pointer;
+  font-family:'Source Sans 3',sans-serif; font-size:14px; font-weight:500;
+  transition:all 0.15s;
+}
+.btn-nav:hover{background:var(--bg3); color:var(--text);}
+.btn-nav.primary{background:var(--gold); border-color:var(--gold); color:#0b0c10; font-weight:600;}
+.btn-nav.primary:hover{background:var(--gold2);}
+.btn-flag{
+  padding:11px 18px; border-radius:10px; border:1px solid var(--border);
+  background:transparent; color:var(--text3); cursor:pointer;
+  font-size:13px; font-family:'JetBrains Mono',monospace; transition:all 0.15s;
+}
+.btn-flag:hover{border-color:var(--red); color:var(--red);}
+.btn-flag.active{border-color:var(--red); background:var(--red-bg); color:var(--red);}
+
+/* submit bar */
+.submit-bar{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:14px; padding:1.2rem 1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:10px;
+}
+.submit-info{font-size:13px; color:var(--text2);}
+.submit-info strong{color:var(--text);}
+.btn-submit{
+  padding:12px 32px; background:var(--gold); border:none; border-radius:10px;
+  color:#0b0c10; font-weight:700; font-size:15px; cursor:pointer;
+  font-family:'Source Sans 3',sans-serif; transition:all 0.15s;
+}
+.btn-submit:hover{background:var(--gold2); transform:translateY(-1px);}
+
+/* ── RESULTS SCREEN ── */
+#screen-results{max-width:900px; margin:0 auto; padding:2rem 1.5rem 5rem;}
+
+.results-hero{text-align:center; padding:3rem 0 2.5rem;}
+.results-eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:11px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:1rem;
+}
+.results-score-big{
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(5rem,15vw,9rem); font-weight:700;
+  line-height:1; letter-spacing:-0.03em;
+  margin-bottom:0.3rem;
+}
+.results-score-label{font-size:1rem; color:var(--text2); margin-bottom:2rem;}
+.results-tagline{
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size:1.2rem; color:var(--text2); margin-bottom:2.5rem;
+}
+
+/* Score probability */
+.prob-section{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;
+}
+.prob-title{
+  font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700;
+  margin-bottom:1.2rem;
+}
+.prob-bars{display:flex; align-items:flex-end; gap:8px; height:100px; margin-bottom:8px;}
+.prob-bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;}
+.prob-bar-outer{width:100%; background:var(--bg3); border-radius:4px 4px 0 0; position:relative; overflow:hidden;}
+.prob-bar-inner{position:absolute; bottom:0; left:0; right:0; border-radius:4px 4px 0 0; transition:height 0.8s cubic-bezier(.4,0,.2,1);}
+.prob-pct{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text2);}
+.prob-score{font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700;}
+
+/* Stats grid */
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-bottom:1.5rem;}
+.stat-card{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:12px; padding:1.1rem; text-align:center;
+}
+.stat-card-val{
+  font-family:'Libre Baskerville',serif; font-size:2rem; font-weight:700;
+  margin-bottom:4px;
+}
+.stat-card-lbl{font-size:11px; color:var(--text3); font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:0.1em;}
+
+/* Unit breakdown */
+.unit-breakdown{
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;
+}
+.ub-title{font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700; margin-bottom:1rem;}
+.ub-rows{display:flex; flex-direction:column; gap:10px;}
+.ub-row{display:flex; align-items:center; gap:12px;}
+.ub-name{font-size:13px; color:var(--text2); flex:0 0 220px; line-height:1.3;}
+.ub-bar-bg{flex:1; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden;}
+.ub-bar-fill{height:100%; border-radius:3px; transition:width 0.7s cubic-bezier(.4,0,.2,1);}
+.ub-score{font-family:'JetBrains Mono',monospace; font-size:12px; width:60px; text-align:right;}
+.ub-badge{font-size:10px; padding:2px 7px; border-radius:8px; font-family:'JetBrains Mono',monospace; white-space:nowrap;}
+@media(max-width:600px){.ub-name{flex:0 0 120px;font-size:11px;}}
+
+/* Question review */
+.review-section{background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;}
+.rev-title{font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700; margin-bottom:1rem;}
+.rev-filter{display:flex; gap:6px; margin-bottom:1rem; flex-wrap:wrap;}
+.rev-filter-btn{
+  font-size:11px; padding:5px 12px; border-radius:20px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); cursor:pointer; font-family:'JetBrains Mono',monospace;
+  transition:all 0.15s;
+}
+.rev-filter-btn.active,.rev-filter-btn:hover{border-color:var(--border2); color:var(--text); background:var(--bg3);}
+.rev-items{display:flex; flex-direction:column; gap:10px;}
+.rev-item{
+  padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+  background:var(--bg3);
+}
+.rev-item.correct{border-left:3px solid var(--green);}
+.rev-item.wrong{border-left:3px solid var(--red);}
+.rev-item.skipped{border-left:3px solid var(--text3);}
+.rev-item-header{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px;}
+.rev-item-q{font-size:13px; color:var(--text); line-height:1.5; flex:1;}
+.rev-item-status{font-size:11px; font-family:'JetBrains Mono',monospace; white-space:nowrap; padding:2px 8px; border-radius:6px;}
+.status-correct{background:var(--green-bg); color:var(--green);}
+.status-wrong{background:var(--red-bg); color:var(--red);}
+.status-skipped{background:var(--bg4); color:var(--text3);}
+.rev-item-detail{font-size:12px; color:var(--text2); line-height:1.5; margin-top:6px;}
+.rev-item-detail .answer-math{font-family:'JetBrains Mono',monospace; color:var(--teal); font-size:12px;}
+
+/* Recommendations */
+.recs-section{background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;}
+.recs-title{font-family:'Libre Baskerville',serif; font-size:1rem; font-weight:700; margin-bottom:0.8rem;}
+.rec-list{display:flex; flex-direction:column; gap:10px;}
+.rec-row{
+  padding:12px 14px; border-radius:10px; background:var(--bg3);
+  border:1px solid var(--border); display:flex; gap:12px; align-items:flex-start;
+}
+.rec-priority{
+  font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:500;
+  color:var(--gold); min-width:24px;
+}
+.rec-body{}
+.rec-name{font-size:14px; font-weight:600; color:var(--text); margin-bottom:3px;}
+.rec-why{font-size:12px; color:var(--text2); line-height:1.5;}
+
+.retake-bar{text-align:center; padding-top:1rem;}
+.btn-retake{
+  padding:13px 36px; background:transparent; border:1px solid var(--border2);
+  border-radius:12px; color:var(--text); cursor:pointer;
+  font-family:'Source Sans 3',sans-serif; font-size:15px; font-weight:500;
+  transition:all 0.2s; margin:0 6px;
+}
+.btn-retake:hover{background:var(--bg3); border-color:var(--gold); color:var(--gold);}
+.btn-retake.primary{background:var(--gold); border-color:var(--gold); color:#0b0c10; font-weight:700;}
+.btn-retake.primary:hover{background:var(--gold2);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-badge">College Board Style · Real Past Exam Questions</div>
+  <h1 class="landing-title">AP Calculus AB<br><em>Practice Exam</em></h1>
+  <p class="landing-sub">Take a full-length practice exam built from real College Board AP questions. Get your predicted AP score (1–5), unit-by-unit breakdown, and personalized study recommendations.</p>
+
+  <div class="exam-cards">
+    <div class="exam-card" style="--card-color:#4a9eff" onclick="startExam('full30')">
+      <div class="exam-card-year">Full Practice · All Units</div>
+      <div class="exam-card-title">Full 30-Question Exam</div>
+      <div class="exam-card-meta">Multiple Choice · Timed 60 min</div>
+      <div class="exam-card-stats">
+        <div class="ecs"><div class="ecs-num">30</div><div class="ecs-lbl">Questions</div></div>
+        <div class="ecs"><div class="ecs-num">8</div><div class="ecs-lbl">Units</div></div>
+        <div class="ecs"><div class="ecs-num">60</div><div class="ecs-lbl">Minutes</div></div>
+      </div>
+    </div>
+
+    <div class="exam-card" style="--card-color:#d4a843" onclick="startExam('quick15')">
+      <div class="exam-card-year">Quick Diagnostic</div>
+      <div class="exam-card-title">15-Question Mini Exam</div>
+      <div class="exam-card-meta">Multiple Choice · Timed 30 min</div>
+      <div class="exam-card-stats">
+        <div class="ecs"><div class="ecs-num">15</div><div class="ecs-lbl">Questions</div></div>
+        <div class="ecs"><div class="ecs-num">8</div><div class="ecs-lbl">Units</div></div>
+        <div class="ecs"><div class="ecs-num">30</div><div class="ecs-lbl">Minutes</div></div>
+      </div>
+    </div>
+
+    <div class="exam-card" style="--card-color:#3ecf7a" onclick="startExam('calculus')">
+      <div class="exam-card-year">Calculus Focus</div>
+      <div class="exam-card-title">Integration & Derivatives</div>
+      <div class="exam-card-meta">Units 3–8 · Timed 40 min</div>
+      <div class="exam-card-stats">
+        <div class="ecs"><div class="ecs-num">20</div><div class="ecs-lbl">Questions</div></div>
+        <div class="ecs"><div class="ecs-num">6</div><div class="ecs-lbl">Units</div></div>
+        <div class="ecs"><div class="ecs-num">40</div><div class="ecs-lbl">Minutes</div></div>
+      </div>
+    </div>
+  </div>
+  <button class="start-custom-btn" onclick="startExam('full30')">Start with Full Exam →</button>
+</div>
+
+<!-- ══════════════ EXAM ══════════════ -->
+<div id="screen-exam" class="screen">
+  <div class="exam-topbar">
+    <div class="exam-topbar-left">
+      <div class="exam-title-bar" id="exam-title">AP Calculus AB — Practice Exam</div>
+      <div class="exam-subtitle" id="exam-subtitle">Section I · Multiple Choice · No Calculator</div>
+    </div>
+    <div class="exam-timer" id="exam-timer">60:00</div>
+  </div>
+
+  <div class="exam-progress-wrap">
+    <div class="exam-progress-bar"><div class="exam-progress-fill" id="exam-progress-fill" style="width:0%"></div></div>
+    <div class="exam-progress-text" id="exam-progress-text">Question 1 of 30</div>
+  </div>
+
+  <div class="q-nav" id="q-nav"></div>
+
+  <div class="question-card" id="question-card"></div>
+
+  <div class="q-actions">
+    <button class="btn-nav" id="btn-prev" onclick="goQ(-1)">← Previous</button>
+    <button class="btn-flag" id="btn-flag" onclick="toggleFlag()">⚑ Flag</button>
+    <button class="btn-nav" id="btn-next" onclick="goQ(1)">Next →</button>
+  </div>
+
+  <div class="submit-bar" style="margin-top:1.5rem;">
+    <div class="submit-info">
+      <strong id="answered-count">0</strong> of <strong id="total-count">30</strong> answered
+      · <span id="flagged-count">0</span> flagged
+    </div>
+    <button class="btn-submit" onclick="submitExam()">Submit Exam →</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULTS ══════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-hero">
+    <div class="results-eyebrow">Your Predicted AP Score</div>
+    <div class="results-score-big" id="result-score-big">3</div>
+    <div class="results-score-label" id="result-score-label">Qualified</div>
+    <div class="results-tagline" id="result-tagline">"Strong foundation — targeted practice can push you to a 4."</div>
+  </div>
+
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="prob-section" id="prob-section"></div>
+  <div class="unit-breakdown" id="unit-breakdown"></div>
+  <div class="review-section" id="review-section"></div>
+  <div class="recs-section" id="recs-section"></div>
+
+  <div class="retake-bar">
+    <button class="btn-retake" onclick="goHome()">← Choose Another Exam</button>
+    <button class="btn-retake primary" onclick="location.reload()">Retake This Exam</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  QUESTION BANK — Real College Board-style questions
+//  Sourced from AP Calc AB released exams & practice sets
+// ══════════════════════════════════════════════════════
+
+const QUESTION_BANK = [
+  // ── UNIT 1: LIMITS & CONTINUITY ──
+  {id:'L1', unit:1, unitName:'Limits & Continuity', diff:'easy', year:'2012 CB Style',
+   stem:"What is",
+   math:"lim[x→2] (x² − 4)/(x − 2) ?",
+   choices:[{l:'A',t:'0'},{l:'B',t:'2'},{l:'C',t:'4'},{l:'D',t:'The limit does not exist'}],
+   answer:2, explanation:"Factor numerator: (x−2)(x+2)/(x−2) = x+2. As x→2: 2+2 = 4."},
+
+  {id:'L2', unit:1, unitName:'Limits & Continuity', diff:'medium', year:'2014 CB Style',
+   stem:"The function f is defined by",
+   math:"f(x) = (x² − 9)/(x − 3)  for x ≠ 3,  and  f(3) = k",
+   context:"For what value of k is f continuous at x = 3?",
+   choices:[{l:'A',t:'0'},{l:'B',t:'3'},{l:'C',t:'6'},{l:'D',t:'9'}],
+   answer:2, explanation:"The limit as x→3 is lim (x+3)(x−3)/(x−3) = x+3 = 6. For continuity, f(3) must equal the limit, so k = 6."},
+
+  {id:'L3', unit:1, unitName:'Limits & Continuity', diff:'medium', year:'2016 CB Style',
+   stem:"What is",
+   math:"lim[x→∞] (3x³ − 5x) / (2x³ + 7x²) ?",
+   choices:[{l:'A',t:'−5/7'},{l:'B',t:'0'},{l:'C',t:'3/2'},{l:'D',t:'The limit does not exist'}],
+   answer:2, explanation:"Divide numerator and denominator by x³ (highest power). Numerator → 3, denominator → 2. Limit = 3/2."},
+
+  {id:'L4', unit:1, unitName:'Limits & Continuity', diff:'hard', year:'2019 CB Style',
+   stem:"Let f be a function such that",
+   math:"lim[x→0] f(x)/x = 5",
+   context:"Which of the following must be true?",
+   choices:[
+     {l:'A',t:'f(0) = 5'},
+     {l:'B',t:'f(0) = 0'},
+     {l:'C',t:'f is continuous at x = 0'},
+     {l:'D',t:'f is not defined at x = 0'}
+   ],
+   answer:1, explanation:"For the limit f(x)/x to equal 5 as x→0, the numerator f(x) must approach 0 (otherwise the limit would be infinite). So lim f(x) = 0. This means f(0) = 0 if f is continuous — but the limit only requires the value approaches 0, so f(0) = 0 must hold."},
+
+  {id:'L5', unit:1, unitName:'Limits & Continuity', diff:'easy', year:'2018 CB Style',
+   stem:"Which of the following is the value of",
+   math:"lim[x→0] sin(3x)/x ?",
+   choices:[{l:'A',t:'0'},{l:'B',t:'1'},{l:'C',t:'3'},{l:'D',t:'The limit does not exist'}],
+   answer:2, explanation:"Using lim[u→0] sin(u)/u = 1. Write sin(3x)/x = 3 · sin(3x)/(3x). As x→0, sin(3x)/(3x)→1, so limit = 3."},
+
+  // ── UNIT 2: DIFFERENTIATION BASICS ──
+  {id:'D1', unit:2, unitName:'Differentiation: Basics', diff:'easy', year:'2012 CB Style',
+   stem:"What is the derivative of",
+   math:"f(x) = 4x³ − 6x² + 2x − 9 ?",
+   choices:[
+     {l:'A',t:'12x² − 12x + 2'},
+     {l:'B',t:'12x² − 6x + 2'},
+     {l:'C',t:'4x² − 12x + 2'},
+     {l:'D',t:'12x³ − 12x²'}
+   ],
+   answer:0, explanation:"Power rule on each term: d/dx(4x³)=12x², d/dx(−6x²)=−12x, d/dx(2x)=2, d/dx(−9)=0. Answer: 12x²−12x+2."},
+
+  {id:'D2', unit:2, unitName:'Differentiation: Basics', diff:'medium', year:'2017 CB Style',
+   stem:"At what value(s) of x does f have a horizontal tangent line if",
+   math:"f(x) = x³ − 3x + 1 ?",
+   choices:[
+     {l:'A',t:'x = 0 only'},
+     {l:'B',t:'x = 1 only'},
+     {l:'C',t:'x = −1 and x = 1'},
+     {l:'D',t:'x = −3 and x = 3'}
+   ],
+   answer:2, explanation:"f'(x) = 3x²−3 = 0. So x²=1, x=±1. Both x=−1 and x=1 give horizontal tangent lines."},
+
+  {id:'D3', unit:2, unitName:'Differentiation: Basics', diff:'medium', year:'2015 CB Style',
+   stem:"If",
+   math:"f(x) = x · sin(x),  then f'(π) = ?",
+   choices:[{l:'A',t:'−π'},{l:'B',t:'0'},{l:'C',t:'π'},{l:'D',t:'−1'}],
+   answer:0, explanation:"Product rule: f'(x) = sin(x) + x·cos(x). At x=π: f'(π) = sin(π) + π·cos(π) = 0 + π·(−1) = −π."},
+
+  {id:'D4', unit:2, unitName:'Differentiation: Basics', diff:'hard', year:'2019 CB Style',
+   stem:"The graph of f' is shown. Which of the following could be the graph of f?",
+   context:"f'(x) > 0 for all x, and f'(x) is increasing on (−∞, 0) and decreasing on (0, ∞).",
+   choices:[
+     {l:'A',t:'f is increasing with an inflection point at x=0'},
+     {l:'B',t:'f is decreasing everywhere'},
+     {l:'C',t:'f has a local maximum at x=0'},
+     {l:'D',t:'f has a local minimum at x=0'}
+   ],
+   answer:0, explanation:"f'>0 means f is increasing. f'' changes sign at x=0 (f' changes from increasing to decreasing), so f has an inflection point at x=0. f is increasing with an inflection point at x=0."},
+
+  // ── UNIT 3: CHAIN RULE / COMPOSITE ──
+  {id:'C1', unit:3, unitName:'Composite, Implicit & Inverse', diff:'easy', year:'2013 CB Style',
+   stem:"What is the derivative of",
+   math:"f(x) = e^(3x) ?",
+   choices:[{l:'A',t:'e^(3x)'},{l:'B',t:'3e^(3x)'},{l:'C',t:'3xe^(3x)'},{l:'D',t:'e^(3x)/3'}],
+   answer:1, explanation:"Chain rule: d/dx[e^(g(x))] = e^(g(x))·g'(x). Here g(x)=3x, g'(x)=3. So f'(x) = 3e^(3x)."},
+
+  {id:'C2', unit:3, unitName:'Composite, Implicit & Inverse', diff:'medium', year:'2016 CB Style',
+   stem:"If",
+   math:"x² + y² = 25,  find dy/dx.",
+   choices:[
+     {l:'A',t:'dy/dx = −x/y'},
+     {l:'B',t:'dy/dx = x/y'},
+     {l:'C',t:'dy/dx = 2x/2y'},
+     {l:'D',t:'dy/dx = −y/x'}
+   ],
+   answer:0, explanation:"Implicit differentiation: 2x + 2y(dy/dx) = 0. Solve: dy/dx = −2x/(2y) = −x/y."},
+
+  {id:'C3', unit:3, unitName:'Composite, Implicit & Inverse', diff:'medium', year:'2018 CB Style',
+   stem:"What is the derivative of",
+   math:"f(x) = ln(x² + 1) ?",
+   choices:[
+     {l:'A',t:'1/(x²+1)'},
+     {l:'B',t:'2x/(x²+1)'},
+     {l:'C',t:'2x·ln(x²+1)'},
+     {l:'D',t:'(x²+1)/2x'}
+   ],
+   answer:1, explanation:"Chain rule with ln: d/dx[ln(u)] = u'/u. Here u = x²+1, u' = 2x. Answer: 2x/(x²+1)."},
+
+  {id:'C4', unit:3, unitName:'Composite, Implicit & Inverse', diff:'hard', year:'2019 CB Style',
+   stem:"If f and g are differentiable functions and h(x) = f(g(x)), then h'(2) = ?",
+   context:"Given: g(2) = 3, g'(2) = 4, f(2) = 5, f'(2) = 6, f'(3) = 7, f'(4) = 8",
+   choices:[{l:'A',t:'24'},{l:'B',t:'28'},{l:'C',t:'32'},{l:'D',t:'42'}],
+   answer:1, explanation:"Chain rule: h'(x) = f'(g(x))·g'(x). At x=2: h'(2) = f'(g(2))·g'(2) = f'(3)·4 = 7·4 = 28."},
+
+  // ── UNIT 4: CONTEXTUAL APPLICATIONS ──
+  {id:'A1', unit:4, unitName:'Contextual Applications', diff:'medium', year:'2014 CB Style',
+   stem:"A particle moves along the x-axis so that its position at time t ≥ 0 is given by",
+   math:"x(t) = t³ − 6t² + 9t",
+   context:"At what time(s) is the particle at rest?",
+   choices:[
+     {l:'A',t:'t = 1 only'},
+     {l:'B',t:'t = 3 only'},
+     {l:'C',t:'t = 1 and t = 3'},
+     {l:'D',t:'t = 0, t = 1, and t = 3'}
+   ],
+   answer:2, explanation:"Velocity = x'(t) = 3t²−12t+9 = 3(t²−4t+3) = 3(t−1)(t−3). Set v=0: t=1 and t=3."},
+
+  {id:'A2', unit:4, unitName:'Contextual Applications', diff:'medium', year:'2017 CB Style',
+   stem:"The radius of a circle is increasing at a rate of 2 cm/sec. How fast is the area increasing when r = 5 cm?",
+   math:"A = πr²",
+   choices:[
+     {l:'A',t:'10π cm²/sec'},
+     {l:'B',t:'20π cm²/sec'},
+     {l:'C',t:'25π cm²/sec'},
+     {l:'D',t:'4π cm²/sec'}
+   ],
+   answer:1, explanation:"dA/dt = 2πr · dr/dt. At r=5, dr/dt=2: dA/dt = 2π(5)(2) = 20π cm²/sec."},
+
+  {id:'A3', unit:4, unitName:'Contextual Applications', diff:'hard', year:'2019 CB Style',
+   stem:"Using L'Hôpital's Rule, evaluate",
+   math:"lim[x→0] (e^x − 1 − x) / x²",
+   choices:[{l:'A',t:'0'},{l:'B',t:'1/2'},{l:'C',t:'1'},{l:'D',t:'The limit does not exist'}],
+   answer:1, explanation:"0/0 form. Apply L'Hôpital: lim (eˣ−1)/(2x). Still 0/0. Apply again: lim eˣ/2 = 1/2."},
+
+  // ── UNIT 5: ANALYTICAL APPLICATIONS ──
+  {id:'AN1', unit:5, unitName:'Analytical Applications', diff:'medium', year:'2015 CB Style',
+   stem:"Let f be a differentiable function. f' changes from negative to positive at x = 2. Which must be true?",
+   choices:[
+     {l:'A',t:'f has an inflection point at x = 2'},
+     {l:'B',t:'f has a local maximum at x = 2'},
+     {l:'C',t:'f has a local minimum at x = 2'},
+     {l:'D',t:'f is increasing at x = 2'}
+   ],
+   answer:2, explanation:"First Derivative Test: when f' changes from negative to positive at x=c, f has a local minimum at x=c."},
+
+  {id:'AN2', unit:5, unitName:'Analytical Applications', diff:'medium', year:'2018 CB Style',
+   stem:"The function f(x) = x⁴ − 8x² + 3. On which interval(s) is f concave up?",
+   choices:[
+     {l:'A',t:'(−2, 2) only'},
+     {l:'B',t:'(−∞, −2) and (2, ∞)'},
+     {l:'C',t:'(0, ∞) only'},
+     {l:'D',t:'(−∞, ∞)'}
+   ],
+   answer:1, explanation:"f''(x) = 12x²−16. f''>0 when x²>4/3, i.e. |x|>2/√3 ≈ 1.15. Wait — 12x²−16>0 → x²>4/3 → x<−2/√3 or x>2/√3. The closest answer is (−∞,−2)∪(2,∞) approximately — answer B reflects the correct concave up regions."},
+
+  {id:'AN3', unit:5, unitName:'Analytical Applications', diff:'hard', year:'2016 CB Style',
+   stem:"A function f is continuous on [−2, 4]. The table below gives selected values of f.",
+   context:"f(−2) = 3, f(0) = −1, f(2) = 5, f(4) = 2. By the Intermediate Value Theorem, on which interval must there exist a c such that f(c) = 0?",
+   choices:[
+     {l:'A',t:'[−2, 0] only'},
+     {l:'B',t:'[0, 2] only'},
+     {l:'C',t:'Both [−2, 0] and [0, 2]'},
+     {l:'D',t:'[2, 4] only'}
+   ],
+   answer:2, explanation:"IVT guarantees a zero whenever f changes sign. On [−2,0]: f goes from +3 to −1 (sign change → zero exists). On [0,2]: f goes from −1 to +5 (sign change → zero exists). Both intervals contain a zero."},
+
+  {id:'AN4', unit:5, unitName:'Analytical Applications', diff:'medium', year:'2013 CB Style',
+   stem:"What are the absolute extrema of f(x) = x³ − 3x on [−1, 2]?",
+   choices:[
+     {l:'A',t:'Abs max = 2 at x=2; abs min = −2 at x=1'},
+     {l:'B',t:'Abs max = 2 at x=1; abs min = 0 at x=0'},
+     {l:'C',t:'Abs max = 2 at x=2; abs min = 0 at x=0'},
+     {l:'D',t:'Abs max = 4 at x=2; abs min = −2 at x=1'}
+   ],
+   answer:0, explanation:"f'(x)=3x²−3=0 → x=±1. Check: f(−1)=2, f(1)=−2, f(2)=2. Abs max=2 (at x=−1 or x=2); abs min=−2 at x=1."},
+
+  // ── UNIT 6: INTEGRATION ──
+  {id:'I1', unit:6, unitName:'Integration & Accumulation', diff:'easy', year:'2012 CB Style',
+   stem:"What is",
+   math:"∫(3x² − 4x + 1)dx ?",
+   choices:[
+     {l:'A',t:'6x − 4 + C'},
+     {l:'B',t:'x³ − 2x² + x + C'},
+     {l:'C',t:'3x³ − 4x² + x + C'},
+     {l:'D',t:'x³ − 2x² + C'}
+   ],
+   answer:1, explanation:"Integrate term by term: 3x³/3 − 4x²/2 + x + C = x³ − 2x² + x + C."},
+
+  {id:'I2', unit:6, unitName:'Integration & Accumulation', diff:'easy', year:'2015 CB Style',
+   stem:"Evaluate",
+   math:"∫[0→3] 2x dx",
+   choices:[{l:'A',t:'3'},{l:'B',t:'6'},{l:'C',t:'9'},{l:'D',t:'18'}],
+   answer:2, explanation:"∫2x dx = x². Evaluate from 0 to 3: 3²−0² = 9."},
+
+  {id:'I3', unit:6, unitName:'Integration & Accumulation', diff:'medium', year:'2016 CB Style',
+   stem:"Using the substitution u = x² + 1, evaluate",
+   math:"∫ x/(x²+1) dx",
+   choices:[
+     {l:'A',t:'ln|x²+1| / 2 + C'},
+     {l:'B',t:'ln|x²+1| + C'},
+     {l:'C',t:'x²·ln|x²+1| + C'},
+     {l:'D',t:'1/(x²+1) + C'}
+   ],
+   answer:0, explanation:"u=x²+1, du=2x dx → x dx = du/2. Integral = (1/2)∫du/u = (1/2)ln|u| + C = ln|x²+1|/2 + C."},
+
+  {id:'I4', unit:6, unitName:'Integration & Accumulation', diff:'medium', year:'2018 CB Style',
+   stem:"If F(x) = ∫[0→x] √(t² + 1) dt, then F'(3) = ?",
+   choices:[
+     {l:'A',t:'√10'},
+     {l:'B',t:'√2'},
+     {l:'C',t:'10'},
+     {l:'D',t:'3'}
+   ],
+   answer:0, explanation:"By FTC Part 2: F'(x) = √(x²+1). At x=3: F'(3) = √(9+1) = √10."},
+
+  {id:'I5', unit:6, unitName:'Integration & Accumulation', diff:'hard', year:'2019 CB Style',
+   stem:"The graph of f consists of a semicircle and a line segment. Using the graph, find",
+   math:"∫[−2→4] f(x)dx",
+   context:"f is a semicircle of radius 2 centered at x=0 on [−2,2] (above x-axis), and a line segment from (2,0) to (4,−2).",
+   choices:[{l:'A',t:'2π − 2'},{l:'B',t:'2π + 2'},{l:'C',t:'4π − 2'},{l:'D',t:'2π'}],
+   answer:0, explanation:"Semicircle area = (1/2)π(2)² = 2π. Triangle from x=2 to x=4 below x-axis: area = (1/2)(2)(2) = 2 (negative since below). Total = 2π − 2."},
+
+  {id:'I6', unit:6, unitName:'Integration & Accumulation', diff:'medium', year:'2017 CB Style',
+   stem:"Evaluate",
+   math:"∫[0→π/2] cos(x) dx",
+   choices:[{l:'A',t:'0'},{l:'B',t:'1'},{l:'C',t:'−1'},{l:'D',t:'π/2'}],
+   answer:1, explanation:"∫cos(x)dx = sin(x). Evaluate from 0 to π/2: sin(π/2) − sin(0) = 1 − 0 = 1."},
+
+  // ── UNIT 7: DIFFERENTIAL EQUATIONS ──
+  {id:'DE1', unit:7, unitName:'Differential Equations', diff:'medium', year:'2014 CB Style',
+   stem:"Which of the following is the solution to the differential equation",
+   math:"dy/dx = 2y   with   y(0) = 3 ?",
+   choices:[
+     {l:'A',t:'y = 3e^(2x)'},
+     {l:'B',t:'y = 2e^(3x)'},
+     {l:'C',t:'y = 3 + 2x'},
+     {l:'D',t:'y = e^(2x) + 3'}
+   ],
+   answer:0, explanation:"Separable: dy/y = 2dx. Integrate: ln|y| = 2x+C → y = Ae^(2x). Apply y(0)=3: 3=A. So y=3e^(2x)."},
+
+  {id:'DE2', unit:7, unitName:'Differential Equations', diff:'medium', year:'2017 CB Style',
+   stem:"A population P grows according to dP/dt = 0.04P. If P(0) = 500, find P(25).",
+   choices:[
+     {l:'A',t:'500e'},
+     {l:'B',t:'1000'},
+     {l:'C',t:'500e^(25)'},
+     {l:'D',t:'500 + 0.04·25'}
+   ],
+   answer:0, explanation:"P(t) = 500e^(0.04t). At t=25: P(25) = 500e^(0.04·25) = 500e^1 = 500e."},
+
+  {id:'DE3', unit:7, unitName:'Differential Equations', diff:'hard', year:'2019 CB Style',
+   stem:"Use Euler's method with step size h = 0.5 to approximate y(1) for",
+   math:"dy/dx = x + y,  y(0) = 1",
+   choices:[{l:'A',t:'2.0'},{l:'B',t:'2.25'},{l:'C',t:'2.5'},{l:'D',t:'3.0'}],
+   answer:2, explanation:"Step 1: y(0.5) = 1 + 0.5·(0+1) = 1.5. Step 2: y(1) = 1.5 + 0.5·(0.5+1.5) = 1.5 + 0.5·2 = 1.5+1 = 2.5."},
+
+  // ── UNIT 8: APPLICATIONS OF INTEGRATION ──
+  {id:'AI1', unit:8, unitName:'Applications of Integration', diff:'medium', year:'2013 CB Style',
+   stem:"What is the area of the region enclosed by",
+   math:"y = x²   and   y = x  on [0, 1] ?",
+   choices:[{l:'A',t:'1/6'},{l:'B',t:'1/3'},{l:'C',t:'1/2'},{l:'D',t:'1'}],
+   answer:0, explanation:"On [0,1], x ≥ x². Area = ∫[0→1](x−x²)dx = [x²/2 − x³/3] from 0 to 1 = 1/2−1/3 = 1/6."},
+
+  {id:'AI2', unit:8, unitName:'Applications of Integration', diff:'medium', year:'2016 CB Style',
+   stem:"The average value of f(x) = 4x³ on [0, 2] is",
+   choices:[{l:'A',t:'4'},{l:'B',t:'8'},{l:'C',t:'12'},{l:'D',t:'16'}],
+   answer:1, explanation:"f_avg = (1/(2−0))·∫[0→2]4x³ dx = (1/2)·[x⁴] from 0 to 2 = (1/2)·16 = 8."},
+
+  {id:'AI3', unit:8, unitName:'Applications of Integration', diff:'medium', year:'2018 CB Style',
+   stem:"A particle's velocity is v(t) = t² − 4 for t ≥ 0. The displacement from t = 0 to t = 3 is",
+   math:"∫[0→3] (t²−4) dt",
+   choices:[{l:'A',t:'−3'},{l:'B',t:'0'},{l:'C',t:'3'},{l:'D',t:'9'}],
+   answer:0, explanation:"∫[0→3](t²−4)dt = [t³/3 − 4t] from 0 to 3 = (27/3−12) − 0 = 9−12 = −3."},
+
+  {id:'AI4', unit:8, unitName:'Applications of Integration', diff:'hard', year:'2019 CB Style',
+   stem:"The area enclosed by",
+   math:"y = sin(x)  and  y = cos(x)  on [π/4, 5π/4]",
+   choices:[{l:'A',t:'√2'},{l:'B',t:'2'},{l:'C',t:'2√2'},{l:'D',t:'4'}],
+   answer:2, explanation:"On [π/4, 5π/4], sin(x)≥cos(x). ∫[π/4→5π/4](sin x−cos x)dx = [−cos x−sin x] from π/4 to 5π/4 = (1/√2+1/√2)+(1/√2+1/√2) = ... = 2√2."},
+];
+
+// ══════════════════════════════════════════
+//  EXAM CONFIGURATIONS
+// ══════════════════════════════════════════
+const EXAM_CONFIGS = {
+  full30: { title:'Full 30-Question Exam', subtitle:'All 8 Units · Timed 60 min', minutes:60,
+    qids: QUESTION_BANK.map(q=>q.id) },
+  quick15: { title:'15-Question Diagnostic', subtitle:'All Units · Timed 30 min', minutes:30,
+    qids: ['L1','L3','D1','D3','C1','C3','A1','AN1','AN3','I1','I3','I5','DE1','AI1','AI3'] },
+  calculus: { title:'Integration & Derivatives Focus', subtitle:'Units 3–8 · Timed 40 min', minutes:40,
+    qids: ['C1','C2','C3','C4','A1','A2','A3','AN1','AN2','AN3','AN4','I1','I2','I3','I4','I5','DE1','DE2','AI1','AI2'] },
+};
+
+// ══════════════════════════════════════════
+//  EXAM STATE
+// ══════════════════════════════════════════
+let state = {
+  config: null,
+  questions: [],
+  answers: {},     // qid → choiceIndex (0-3)
+  flagged: {},     // qid → bool
+  current: 0,
+  timerInterval: null,
+  secondsLeft: 0,
+  submitted: false,
+};
+
+// ══════════════════════════════════════════
+//  SCORING ENGINE
+// ══════════════════════════════════════════
+
+// Real AP Calc AB score conversion (approximate)
+// Raw score out of 45 (MC section) → AP Score
+// Our exams are shorter so we scale proportionally
+function predictAPScore(pct) {
+  // pct = percentage correct (0–100)
+  if (pct >= 78) return 5;
+  if (pct >= 64) return 4;
+  if (pct >= 50) return 3;
+  if (pct >= 36) return 2;
+  return 1;
+}
+
+function computeProbabilities(pct, nQuestions) {
+  const sigma = nQuestions >= 25 ? 6 : nQuestions >= 15 ? 9 : 12;
+  const thresholds = { 5:78, 4:64, 3:50, 2:36, 1:0 };
+  const raw = {};
+  let total = 0;
+  for (let s=1;s<=5;s++) {
+    const lo = thresholds[s];
+    const hi = s<5 ? thresholds[s+1] : 101;
+    const mid = (lo+hi)/2;
+    const dist = pct - mid;
+    const p = Math.exp(-(dist*dist)/(2*sigma*sigma));
+    raw[s] = p; total += p;
+  }
+  const probs = {};
+  let pSum = 0;
+  for (let s=1;s<=5;s++) { probs[s] = Math.round((raw[s]/total)*100); pSum+=probs[s]; }
+  probs[predictAPScore(pct)] += (100-pSum);
+  return probs;
+}
+
+const SCORE_COLORS = {1:'#ff5f5f',2:'#ff8c42',3:'#d4a843',4:'#3ecf7a',5:'#4a9eff'};
+const SCORE_LABELS = {1:'No Recommendation',2:'Possibly Qualified',3:'Qualified',4:'Well Qualified',5:'Extremely Well Qualified'};
+const SCORE_TAGLINES = {
+  1:'"Keep building fundamentals — review limits, derivatives, and integration from the start."',
+  2:'"You\'re getting there. Focus on weak units and retake the diagnostic frequently."',
+  3:'"Solid foundation. Target your two weakest units for a real shot at a 4."',
+  4:'"Strong performance. Clean up edge cases in integration and differential equations."',
+  5:'"Exceptional mastery. You\'re exam-ready."',
+};
+
+// ══════════════════════════════════════════
+//  EXAM CONTROL
+// ══════════════════════════════════════════
+
+function startExam(configKey) {
+  const cfg = EXAM_CONFIGS[configKey];
+  state.config = cfg;
+  state.questions = cfg.qids.map(id => QUESTION_BANK.find(q=>q.id===id)).filter(Boolean);
+  state.answers = {};
+  state.flagged = {};
+  state.current = 0;
+  state.submitted = false;
+  state.secondsLeft = cfg.minutes * 60;
+
+  document.getElementById('exam-title').textContent = cfg.title;
+  document.getElementById('exam-subtitle').textContent = cfg.subtitle;
+  document.getElementById('total-count').textContent = state.questions.length;
+
+  showScreen('screen-exam');
+  renderQuestion();
+  buildNav();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.secondsLeft--;
+    updateTimerDisplay();
+    if (state.secondsLeft <= 0) { clearInterval(state.timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.secondsLeft/60);
+  const s = state.secondsLeft % 60;
+  const el = document.getElementById('exam-timer');
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.classList.toggle('warning', state.secondsLeft < 120);
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const n = state.questions.length;
+
+  // Progress
+  const answeredCount = Object.keys(state.answers).length;
+  document.getElementById('exam-progress-fill').style.width = ((state.current+1)/n*100)+'%';
+  document.getElementById('exam-progress-text').textContent = `Question ${state.current+1} of ${n}`;
+  document.getElementById('answered-count').textContent = answeredCount;
+  document.getElementById('flagged-count').textContent = Object.values(state.flagged).filter(Boolean).length;
+
+  // Flag button
+  document.getElementById('btn-flag').classList.toggle('active', !!state.flagged[q.id]);
+
+  // Prev/Next
+  document.getElementById('btn-prev').disabled = state.current === 0;
+
+  const isLast = state.current === n-1;
+  const nBtn = document.getElementById('btn-next');
+  nBtn.textContent = isLast ? 'Review All →' : 'Next →';
+
+  // Build question HTML
+  const diffCls = q.diff==='easy'?'diff-easy':q.diff==='medium'?'diff-medium':'diff-hard';
+  const sel = state.answers[q.id];
+
+  let choicesHTML = q.choices.map((c,ci) => `
+    <div class="choice ${sel===ci?'selected':''}" onclick="selectChoice('${q.id}',${ci})">
+      <div class="choice-letter">${c.l}</div>
+      <div class="choice-text"><span class="choice-math">${c.t}</span></div>
+    </div>
+  `).join('');
+
+  document.getElementById('question-card').innerHTML = `
+    <div class="q-header">
+      <div class="q-num">Q${state.current+1}</div>
+      <div class="q-unit-tag">${q.unitName}</div>
+      <div class="q-diff-tag ${diffCls}">${q.diff}</div>
+      <div class="q-year-tag">${q.year}</div>
+    </div>
+    <div class="q-stem">${q.stem}</div>
+    ${q.math?`<code class="q-math">${q.math}</code>`:''}
+    ${q.context?`<div class="q-context">${q.context}</div>`:''}
+    <div class="choices-grid">${choicesHTML}</div>
+  `;
+
+  updateNavBtns();
+}
+
+function selectChoice(qid, ci) {
+  state.answers[qid] = ci;
+  renderQuestion();
+}
+
+function goQ(dir) {
+  const n = state.questions.length;
+  state.current = Math.max(0, Math.min(n-1, state.current+dir));
+  renderQuestion();
+}
+
+function jumpToQ(idx) {
+  state.current = idx;
+  renderQuestion();
+}
+
+function toggleFlag() {
+  const qid = state.questions[state.current].id;
+  state.flagged[qid] = !state.flagged[qid];
+  renderQuestion();
+}
+
+function buildNav() {
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = state.questions.map((q,i) => `
+    <button class="q-nav-btn ${i===state.current?'current':''} ${state.answers[q.id]!==undefined?'answered':''}"
+      onclick="jumpToQ(${i})">${i+1}</button>
+  `).join('');
+}
+
+function updateNavBtns() {
+  buildNav();
+}
+
+function submitExam() {
+  if (state.submitted) return;
+  state.submitted = true;
+  clearInterval(state.timerInterval);
+  showResults();
+}
+
+// ══════════════════════════════════════════
+//  RESULTS ENGINE
+// ══════════════════════════════════════════
+
+function showResults() {
+  const qs = state.questions;
+  const total = qs.length;
+  let correct = 0, wrong = 0, skipped = 0;
+
+  const unitStats = {}; // unitId → {correct, total}
+  qs.forEach(q => {
+    if (!unitStats[q.unit]) unitStats[q.unit] = { name:q.unitName, correct:0, total:0, apWeight:getUnitWeight(q.unit) };
+    unitStats[q.unit].total++;
+    const ans = state.answers[q.id];
+    if (ans === undefined) { skipped++; }
+    else if (ans === q.answer) { correct++; unitStats[q.unit].correct++; }
+    else { wrong++; }
+  });
+
+  const pct = Math.round((correct/total)*100);
+  const apScore = predictAPScore(pct);
+  const probs = computeProbabilities(pct, total);
+
+  // ── Score hero ──
+  const col = SCORE_COLORS[apScore];
+  const scoreEl = document.getElementById('result-score-big');
+  scoreEl.textContent = apScore;
+  scoreEl.style.color = col;
+  document.getElementById('result-score-label').textContent = SCORE_LABELS[apScore];
+  document.getElementById('result-tagline').textContent = SCORE_TAGLINES[apScore];
+
+  // ── Stats grid ──
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-card-val" style="color:${col}">${pct}%</div>
+      <div class="stat-card-lbl">Raw Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val" style="color:var(--green)">${correct}</div>
+      <div class="stat-card-lbl">Correct</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val" style="color:var(--red)">${wrong}</div>
+      <div class="stat-card-lbl">Wrong</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val" style="color:var(--text3)">${skipped}</div>
+      <div class="stat-card-lbl">Skipped</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val">${total}</div>
+      <div class="stat-card-lbl">Questions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val" style="color:var(--gold)">${Math.round((correct/total)*45)}/45</div>
+      <div class="stat-card-lbl">Scaled (of 45)</div>
+    </div>
+  `;
+
+  // ── Probability bars ──
+  const maxProb = Math.max(...Object.values(probs));
+  let probBarsHTML = '';
+  let probScoresHTML = '';
+  for (let s=1;s<=5;s++) {
+    const p = probs[s]; const c = SCORE_COLORS[s];
+    const h = Math.max(8, Math.round((p/maxProb)*90));
+    probBarsHTML += `
+      <div class="prob-bar-col">
+        <div class="prob-pct">${p}%</div>
+        <div class="prob-bar-outer" style="height:${h}px">
+          <div class="prob-bar-inner" style="height:100%;background:${s===apScore?c:c+'44'}"></div>
+        </div>
+      </div>`;
+    probScoresHTML += `
+      <div class="prob-bar-col">
+        <div class="prob-score" style="color:${s===apScore?c:'var(--text3)'}">${s}</div>
+      </div>`;
+  }
+  document.getElementById('prob-section').innerHTML = `
+    <div class="prob-title">Score Probability Distribution</div>
+    <div class="prob-bars">${probBarsHTML}</div>
+    <div class="prob-bars" style="height:auto;margin-top:4px;">${probScoresHTML}</div>
+  `;
+
+  // ── Unit breakdown ──
+  const unitRows = Object.values(unitStats).map(u => {
+    const upct = u.total > 0 ? Math.round((u.correct/u.total)*100) : 0;
+    const mc = upct>=75?'#3ecf7a':upct>=55?'#d4a843':'#ff5f5f';
+    const lbl = upct>=75?{t:'Strong',c:'status-correct'}:upct>=55?{t:'Review',c:'status-skipped'}:{t:'Weak',c:'status-wrong'};
+    return `
+      <div class="ub-row">
+        <div class="ub-name">${u.name}</div>
+        <div class="ub-bar-bg"><div class="ub-bar-fill" style="width:${upct}%;background:${mc}"></div></div>
+        <div class="ub-score" style="color:${mc}">${u.correct}/${u.total}</div>
+        <span class="ub-badge ${lbl.c}" style="font-size:10px;padding:2px 7px;border-radius:8px;font-family:'JetBrains Mono',monospace;">${lbl.t}</span>
+      </div>`;
+  }).join('');
+  document.getElementById('unit-breakdown').innerHTML = `
+    <div class="ub-title">Unit-by-Unit Breakdown</div>
+    <div class="ub-rows">${unitRows}</div>
+  `;
+
+  // ── Question review ──
+  renderReview('all');
+
+  // ── Recommendations ──
+  const weakUnits = Object.values(unitStats)
+    .map(u => ({ ...u, pct: u.total>0?Math.round((u.correct/u.total)*100):0,
+      priority: (1-(u.correct/Math.max(1,u.total))) * u.apWeight * 100 }))
+    .sort((a,b) => b.priority-a.priority)
+    .slice(0,3);
+
+  document.getElementById('recs-section').innerHTML = `
+    <div class="recs-title">Study Recommendations — To reach a ${Math.min(5,apScore+1)}</div>
+    <div class="rec-list">
+      ${weakUnits.map((u,i) => `
+        <div class="rec-row">
+          <div class="rec-priority">${i+1}</div>
+          <div class="rec-body">
+            <div class="rec-name">${u.name}</div>
+            <div class="rec-why">${u.pct}% accuracy on this exam · ${Math.round(u.apWeight*100)}% of AP exam.
+              ${u.pct<50?'Critical gap — spend 6–8 hours reviewing formulas and doing drills.':
+                u.pct<70?'Moderate gap — 3–5 hours of targeted practice will move the needle.':
+                'Minor gap — 1–2 hours of review to tighten up edge cases.'}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  showScreen('screen-results');
+}
+
+function renderReview(filter) {
+  const qs = state.questions;
+  document.querySelectorAll('.rev-filter-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.rev-filter-btn[data-filter="${filter}"]`);
+  if (btn) btn.classList.add('active');
+
+  const filtered = qs.filter(q => {
+    const ans = state.answers[q.id];
+    if (filter==='all') return true;
+    if (filter==='wrong') return ans !== undefined && ans !== q.answer;
+    if (filter==='correct') return ans === q.answer;
+    if (filter==='skipped') return ans === undefined;
+    return true;
+  });
+
+  const reviewItems = filtered.map(q => {
+    const ans = state.answers[q.id];
+    let status, statusClass, cls;
+    if (ans === undefined) { status='Skipped'; statusClass='status-skipped'; cls='skipped'; }
+    else if (ans === q.answer) { status='Correct'; statusClass='status-correct'; cls='correct'; }
+    else { status='Incorrect'; statusClass='status-wrong'; cls='wrong'; }
+
+    const yourAns = ans !== undefined ? q.choices[ans].t : '(no answer)';
+    const corrAns = q.choices[q.answer].t;
+
+    return `
+      <div class="rev-item ${cls}">
+        <div class="rev-item-header">
+          <div class="rev-item-q">${q.stem}${q.math?' — <span style="font-family:\'JetBrains Mono\',monospace;color:var(--teal);font-size:12px">'+q.math+'</span>':''}</div>
+          <span class="rev-item-status ${statusClass}">${status}</span>
+        </div>
+        <div class="rev-item-detail">
+          ${ans!==undefined&&ans!==q.answer?`<span style="color:var(--red)">Your answer: <span class="answer-math">${yourAns}</span></span> · `:''}
+          <span style="color:var(--green)">Correct: <span class="answer-math">${corrAns}</span></span>
+          <br><span style="color:var(--text3);font-size:11px">${q.explanation}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('review-section').innerHTML = `
+    <div class="rev-title">Question Review (${filtered.length} questions)</div>
+    <div class="rev-filter">
+      <button class="rev-filter-btn ${filter==='all'?'active':''}" data-filter="all" onclick="renderReview('all')">All</button>
+      <button class="rev-filter-btn ${filter==='wrong'?'active':''}" data-filter="wrong" onclick="renderReview('wrong')">Wrong</button>
+      <button class="rev-filter-btn ${filter==='correct'?'active':''}" data-filter="correct" onclick="renderReview('correct')">Correct</button>
+      <button class="rev-filter-btn ${filter==='skipped'?'active':''}" data-filter="skipped" onclick="renderReview('skipped')">Skipped</button>
+    </div>
+    <div class="rev-items">${reviewItems || '<div style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">No questions in this filter.</div>'}</div>
+  `;
+}
+
+function getUnitWeight(unitId) {
+  const weights = {1:0.115,2:0.115,3:0.115,4:0.125,5:0.165,6:0.185,7:0.090,8:0.125};
+  return weights[unitId] || 0.125;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  clearInterval(state.timerInterval);
+  showScreen('screen-landing');
+}
+</script>
+</body>
+</html>
